@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CubeMaster - Learning Academy</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0b1020;
+    color: white;
+}
+
+nav {
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    background: #111a30;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+nav a {
+    color: #00d5ff;
+    text-decoration: none;
+    margin-left: 18px;
+}
+
+header {
+    text-align: center;
+    padding: 35px 15px;
+}
+
+header h1 { color: #00d5ff; }
+
+.progress-area {
+    width: 85%;
+    margin: auto;
+    background: #17243b;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.progress-bar {
+    height: 12px;
+    background: #34445f;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #00d5ff;
+    transition: width .3s;
+}
+
+.lessons {
+    width: 88%;
+    margin: 30px auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(290px,1fr));
+    gap: 22px;
+}
+
+.lesson {
+    background: #17243b;
+    padding: 22px;
+    border-radius: 14px;
+    border: 1px solid #293b59;
+}
+
+.lesson h3 { color: #00d5ff; }
+
+button {
+    padding: 11px 18px;
+    background: #00c8ff;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+button:hover { background: #70e3ff; }
+
+button.completed { background: #20c997; }
+
+.lesson-content {
+    display: none;
+    margin-top: 20px;
+    line-height: 1.7;
+    color: #d1d9e8;
+}
+
+.diagram {
+    background: #0b1020;
+    padding: 15px;
+    border-radius: 12px;
+    margin: 15px 0;
+    text-align: center;
+}
+
+.diagram svg {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+}
+
+.diagram-title {
+    color: #00d5ff;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 4px;
+}
+
+.stage {
+    background: #243650;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.tip {
+    background: #20394b;
+    padding: 12px;
+    border-left: 4px solid #00d5ff;
+    border-radius: 5px;
+    margin-top: 12px;
+}
+
+@media(max-width:600px) {
+    .lessons { width: 94%; }
+    .progress-area { width: 94%; }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <strong>🧩 CubeMaster</strong>
+    <div>
+        <a href="/">Home</a>
+        <a href="/cube">3D Cube</a>
+        <a href="/learn">Learning Academy</a>
+    </div>
+</nav>
+
+<header>
+    <h1>🎓 Beginner Learning Academy</h1>
+    <p>Learn Rubik's Cube visually, one step at a time!</p>
+</header>
+
+<div class="progress-area">
+    <h3>Your Learning Progress</h3>
+    <p id="progress-text">0 of 7 lessons completed</p>
+    <div class="progress-bar">
+        <div id="progress-fill"></div>
+    </div>
+</div>
+
+<div class="lessons" id="lessons"></div>
+
+<script>
+
+const lessonData = [
+
+{
+title: "1. Understanding the Cube",
+content: `
+<p>A standard Rubik's Cube has 6 faces and 3 types of pieces.</p>
+
+<div class="diagram">
+<div class="diagram-title">Parts of a Rubik's Cube</div>
+
+<svg viewBox="0 0 300 235">
+<g stroke="#111827" stroke-width="3">
+<rect x="75" y="15" width="48" height="48" fill="#ffffff"/>
+<rect x="125" y="15" width="48" height="48" fill="#ffcc00"/>
+<rect x="175" y="15" width="48" height="48" fill="#ffffff"/>
+
+<rect x="75" y="65" width="48" height="48" fill="#ff3333"/>
+<rect x="125" y="65" width="48" height="48" fill="#22bb66"/>
+<rect x="175" y="65" width="48" height="48" fill="#ff3333"/>
+
+<rect x="75" y="115" width="48" height="48" fill="#ffffff"/>
+<rect x="125" y="115" width="48" height="48" fill="#ffcc00"/>
+<rect x="175" y="115" width="48" height="48" fill="#ffffff"/>
+</g>
+
+<g font-size="12" fill="#ffffff">
+<text x="15" y="35">Corner</text>
+<path d="M55 33 L77 25" stroke="#ffffff" fill="none"/>
+
+<text x="230" y="85">Center</text>
+<path d="M225 88 L174 88" stroke="#ffffff" fill="none"/>
+
+<text x="15" y="145">Edge</text>
+<path d="M50 140 L77 140" stroke="#ffffff" fill="none"/>
+</g>
+</svg>
+
+<div class="legend">
+<span>🔴 Center: 1 colour</span>
+<span>🟡 Edge: 2 colours</span>
+<span>🟢 Corner: 3 colours</span>
+</div>
+</div>
+
+<p><b>Center pieces:</b> One colour.</p>
+<p><b>Edge pieces:</b> Two colours.</p>
+<p><b>Corner pieces:</b> Three colours.</p>
+
+<div class="tip">Remember: Center pieces help identify the colour of each face.</div>
+`
+},
+
+{
+title: "2. Cube Notation",
+content: `
+<p>Notation tells you which face to rotate.</p>
+
+<div class="diagram">
+<div class="diagram-title">Six Basic Cube Moves</div>
+
+<svg viewBox="0 0 300 245">
+<g font-size="18" font-weight="bold" text-anchor="middle" fill="#ffffff">
+<rect x="15" y="15" width="75" height="65" rx="10" fill="#e74c3c"/>
+<text x="52" y="55">R</text>
+
+<rect x="112" y="15" width="75" height="65" rx="10" fill="#ff8c42"/>
+<text x="149" y="55">L</text>
+
+<rect x="209" y="15" width="75" height="65" rx="10" fill="#ffffff"/>
+<text x="246" y="55" fill="#111827">U</text>
+
+<rect x="15" y="105" width="75" height="65" rx="10" fill="#ffcc00"/>
+<text x="52" y="145" fill="#111827">D</text>
+
+<rect x="112" y="105" width="75" height="65" rx="10" fill="#22bb66"/>
+<text x="149" y="145">F</text>
+
+<rect x="209" y="105" width="75" height="65" rx="10" fill="#3978ed"/>
+<text x="246" y="145">B</text>
+</g>
+
+<g fill="#ffffff" font-size="12" text-anchor="middle">
+<text x="52" y="97">Right</text>
+<text x="149" y="97">Left</text>
+<text x="246" y="97">Up</text>
+<text x="52" y="187">Down</text>
+<text x="149" y="187">Front</text>
+<text x="246" y="187">Back</text>
+</g>
+
+<text x="150" y="225" fill="#00d5ff" font-size="15" text-anchor="middle">Each letter represents one face.</text>
+</svg>
+</div>
+
+<div class="diagram">
+<div class="diagram-title">Clockwise vs Anticlockwise</div>
+
+<svg viewBox="0 0 300 140">
+<g fill="none" stroke-width="5" stroke-linecap="round">
+<circle cx="75" cy="65" r="33" stroke="#20c997" stroke-dasharray="130 80" transform="rotate(-40 75 65)"/>
+<path d="M98 35 L111 42 L96 50" stroke="#20c997"/>
+
+<circle cx="225" cy="65" r="33" stroke="#ff9f43" stroke-dasharray="130 80" transform="rotate(140 225 65)"/>
+<path d="M202 35 L189 42 L204 50" stroke="#ff9f43"/>
+</g>
+
+<g fill="#ffffff" text-anchor="middle" font-size="14">
+<text x="75" y="120">Clockwise (R)</text>
+<text x="225" y="120">Anticlockwise (R')</text>
+</g>
+</svg>
+</div>
+
+<p><b>R:</b> Right face clockwise.</p>
+<p><b>R':</b> Right face anticlockwise.</p>
+<p><b>U:</b> Upper face clockwise.</p>
+<p><b>U':</b> Upper face anticlockwise.</p>
+<p><b>2:</b> Rotate the face twice (180°).</p>
+
+<div class="tip">The direction is judged while looking directly at the face being turned.</div>
+`
+},
+
+{
+title: "3. Making the White Cross",
+content: `
+<p>Start by creating a white cross around the white center.</p>
+
+<div class="diagram">
+<div class="diagram-title">White Cross Pattern</div>
+
+<svg viewBox="0 0 240 240">
+<g stroke="#111827" stroke-width="4">
+<rect x="80" y="10" width="80" height="70" fill="#ffffff"/>
+<rect x="10" y="80" width="70" height="80" fill="#ffffff"/>
+<rect x="80" y="80" width="80" height="80" fill="#ffffff"/>
+<rect x="160" y="80" width="70" height="80" fill="#ffffff"/>
+<rect x="80" y="160" width="80" height="70" fill="#ffffff"/>
+</g>
+<g fill="#111827" font-size="12" text-anchor="middle">
+<text x="120" y="50">WHITE</text>
+<text x="45" y="125">WHITE</text>
+<text x="120" y="125">CENTER</text>
+<text x="195" y="125">WHITE</text>
+<text x="120" y="200">WHITE</text>
+</g>
+</svg>
+</div>
+
+<p>1. Find the four white edge pieces.</p>
+<p>2. Bring them around the white center.</p>
+<p>3. Match their other colours with the side centers.</p>
+
+<div class="tip">The white cross must also match the four side-center colours.</div>
+`
+},
+
+{
+title: "4. Completing the First Layer",
+content: `
+<p>After the white cross, position all four white corners.</p>
+
+<div class="diagram">
+<div class="diagram-title">White First Layer</div>
+
+<svg viewBox="0 0 240 210">
+<g stroke="#111827" stroke-width="3">
+<rect x="30" y="15" width="55" height="55" fill="#ffffff"/>
+<rect x="90" y="15" width="55" height="55" fill="#ffffff"/>
+<rect x="150" y="15" width="55" height="55" fill="#ffffff"/>
+
+<rect x="30" y="75" width="55" height="55" fill="#ffffff"/>
+<rect x="90" y="75" width="55" height="55" fill="#ffffff"/>
+<rect x="150" y="75" width="55" height="55" fill="#ffffff"/>
+
+<rect x="30" y="135" width="55" height="55" fill="#ffffff"/>
+<rect x="90" y="135" width="55" height="55" fill="#ffffff"/>
+<rect x="150" y="135" width="55" height="55" fill="#ffffff"/>
+</g>
+</svg>
+</div>
+
+<p>1. Find a corner containing white.</p>
+<p>2. Identify its other two colours.</p>
+<p>3. Position it above its correct slot.</p>
+<p>4. Use a corner insertion algorithm.</p>
+
+<div class="tip">Check that the white face and the first row of all side faces are solved.</div>
+`
+},
+
+{
+title: "5. Solving the Second Layer",
+content: `
+<p>Now solve the four middle-layer edges.</p>
+
+<div class="diagram">
+<div class="diagram-title">Layer-by-Layer Structure</div>
+
+<svg viewBox="0 0 220 220">
+<rect x="30" y="15" width="160" height="55" fill="#ffcc00" stroke="#111827" stroke-width="3"/>
+<rect x="30" y="70" width="160" height="55" fill="#22bb66" stroke="#111827" stroke-width="3"/>
+<rect x="30" y="125" width="160" height="55" fill="#ffffff" stroke="#111827" stroke-width="3"/>
+
+<g fill="#111827" font-size="16" text-anchor="middle" font-weight="bold">
+<text x="110" y="48">LAST LAYER</text>
+<text x="110" y="103">SECOND LAYER</text>
+<text x="110" y="158">FIRST LAYER</text>
+</g>
+</svg>
+</div>
+
+<p>1. Keep the white face at the bottom.</p>
+<p>2. Find an upper edge without yellow.</p>
+<p>3. Match its front colour with the center.</p>
+<p>4. Insert it into the left or right slot using the appropriate algorithm.</p>
+
+<div class="tip">Do not disturb your completed white first layer.</div>
+`
+},
+
+{
+title: "6. Making the Yellow Cross",
+content: `
+<p>Create a yellow cross on the upper face.</p>
+
+<div class="diagram">
+<div class="diagram-title">Yellow Cross Patterns</div>
+
+<svg viewBox="0 0 300 120">
+<g stroke="#111827" stroke-width="3">
+<g transform="translate(5,10)">
+<rect width="80" height="80" fill="#222b3a"/>
+<rect x="27" y="27" width="26" height="26" fill="#ffcc00"/>
+</g>
+
+<g transform="translate(110,10)">
+<rect width="80" height="80" fill="#222b3a"/>
+<rect x="27" y="0" width="26" height="26" fill="#ffcc00"/>
+<rect x="0" y="27" width="26" height="26" fill="#ffcc00"/>
+<rect x="27" y="27" width="26" height="26" fill="#ffcc00"/>
+</g>
+
+<g transform="translate(215,10)">
+<rect width="80" height="80" fill="#222b3a"/>
+<rect x="27" y="0" width="26" height="26" fill="#ffcc00"/>
+<rect x="0" y="27" width="26" height="26" fill="#ffcc00"/>
+<rect x="27" y="27" width="26" height="26" fill="#ffcc00"/>
+<rect x="54" y="27" width="26" height="26" fill="#ffcc00"/>
+<rect x="27" y="54" width="26" height="26" fill="#ffcc00"/>
+</g>
+</g>
+
+<g fill="#ffffff" font-size="12" text-anchor="middle">
+<text x="45" y="110">Dot</text>
+<text x="150" y="110">L shape</text>
+<text x="255" y="110">Cross</text>
+</g>
+</svg>
+</div>
+
+<p>Use the algorithm:</p>
+
+<div class="stage"><b>F R U R' U' F'</b></div>
+
+<p>Repeat as needed, holding the cube in the correct orientation for the pattern.</p>
+
+<div class="tip">Your target is a yellow cross. The yellow corners are handled later.</div>
+`
+},
+
+{
+title: "7. Completing the Last Layer",
+content: `
+<p>Finish the remaining yellow corners and edges.</p>
+
+<div class="diagram">
+<div class="diagram-title">Final Solving Journey</div>
+
+<div class="stage">① Yellow Cross</div>
+<div class="stage">↓</div>
+<div class="stage">② Position Yellow Corners</div>
+<div class="stage">↓</div>
+<div class="stage">③ Orient Yellow Corners</div>
+<div class="stage">↓</div>
+<div class="stage">④ Position Final Edges</div>
+<div class="stage" style="background:#176b50;">🏆 COMPLETED CUBE!</div>
+</div>
+
+<p>1. Position the yellow corners correctly.</p>
+<p>2. Orient the corners so yellow faces upwards.</p>
+<p>3. Position the final four edges.</p>
+<p>4. Check all six faces.</p>
+
+<div class="tip">Congratulations! You have learned the beginner layer-by-layer solving method.</div>
+`
+}
+
+];
+
+let completed = JSON.parse(
+    localStorage.getItem("cubeLessons") || "[]"
+);
+
+function renderLessons() {
+
+    const container = document.getElementById("lessons");
+    container.innerHTML = "";
+
+    lessonData.forEach((lesson, index) => {
+
+        const isCompleted = completed.includes(index);
+
+        const card = document.createElement("div");
+        card.className = "lesson";
+
+        card.innerHTML = `
+            <h3>${lesson.title}</h3>
+
+            <button onclick="toggleLesson(${index}, this)">
+                ${isCompleted ? "Review Lesson" : "Explore Lesson"}
+            </button>
+
+            <div class="lesson-content">
+                ${lesson.content}
+
+                <button
+                    class="${isCompleted ? "completed" : ""}"
+                    onclick="completeLesson(${index})">
+                    ${isCompleted ? "✓ Completed" : "Mark as Completed"}
+                </button>
+            </div>
+        `;
+
+        container.appendChild(card);
+    });
+
+    updateProgress();
+}
+
+function toggleLesson(index, button) {
+
+    const content = button.nextElementSibling;
+
+    content.style.display =
+        content.style.display === "block" ? "none" : "block";
+}
+
+function completeLesson(index) {
+
+    if (!completed.includes(index)) {
+        completed.push(index);
+    }
+
+    localStorage.setItem(
+        "cubeLessons",
+        JSON.stringify(completed)
+    );
+
+    renderLessons();
+}
+
+function updateProgress() {
+
+    const count = completed.length;
+
+    document.getElementById("progress-text").textContent =
+        `${count} of 7 lessons completed`;
+
+    document.getElementById("progress-fill").style.width =
+        (count / 7 * 100) + "%";
+}
+
+renderLessons();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CubeMaster - Smart Cube Scanner</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 25px;
+    background: #101522;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+h1, h2 { text-align: center; }
+
+.subtitle {
+    text-align: center;
+    color: #aab4c8;
+}
+
+.card {
+    background: #1b2435;
+    padding: 22px;
+    border-radius: 15px;
+    margin: 25px 0;
+}
+
+.instructions {
+    color: #c4cee0;
+    line-height: 1.8;
+}
+
+.camera-area {
+    position: relative;
+    max-width: 500px;
+    margin: 20px auto;
+}
+
+video {
+    width: 100%;
+    border-radius: 12px;
+    background: black;
+}
+
+.grid-overlay {
+    position: absolute;
+    width: 55%;
+    height: 55%;
+    top: 22.5%;
+    left: 22.5%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    pointer-events: none;
+}
+
+.grid-overlay div {
+    border: 2px solid white;
+    background: rgba(255,255,255,.08);
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin: 15px 0;
+}
+
+button, select {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button {
+    background: #6c7cff;
+    color: white;
+}
+
+button:hover { opacity: .85; }
+
+.secondary { background: #344158; }
+.danger { background: #d9534f; }
+
+#status, #progress, #validationStatus {
+    text-align: center;
+    color: #c4cee0;
+    margin: 15px;
+}
+
+.faces {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.face-card {
+    background: #263247;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+}
+
+.face-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 55px);
+    gap: 5px;
+    justify-content: center;
+    margin: 15px auto;
+}
+
+.sticker {
+    width: 55px;
+    height: 55px;
+    border: 3px solid #101522;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+#solution {
+    text-align: center;
+    line-height: 2;
+}
+
+.move {
+    display: inline-block;
+    background: #344158;
+    padding: 8px 13px;
+    margin: 5px;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+@media(max-width:600px) {
+    body { padding: 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📷 CubeMaster Mistake Detection</h1>
+
+<p class="subtitle">
+Scan your physical Rubik's Cube using any six distinct colours.
+</p>
+
+<div class="card">
+
+<h2>Step 1: Start Camera</h2>
+
+<p class="instructions">
+Place your cube inside the 3 × 3 camera grid.
+Make sure the stickers are clearly visible.
+</p>
+
+<div class="camera-area">
+
+<video id="video" autoplay playsinline></video>
+
+<div class="grid-overlay">
+<div></div><div></div><div></div>
+<div></div><div></div><div></div>
+<div></div><div></div><div></div>
+</div>
+
+</div>
+
+<div class="controls">
+<button onclick="startCamera()">Start Camera</button>
+<button class="secondary" onclick="stopCamera()">Stop Camera</button>
+</div>
+
+<p id="status">Camera not started.</p>
+
+</div>
+
+
+<div class="card">
+
+<h2>Step 2: Scan Six Faces</h2>
+
+<p class="instructions">
+Select the face you are scanning. Keep the cube in a consistent
+orientation while scanning. The centre sticker of each face
+will be used as its unique colour reference.
+</p>
+
+<div class="controls">
+
+<select id="faceSelect">
+<option value="U">Up Face</option>
+<option value="R">Right Face</option>
+<option value="F">Front Face</option>
+<option value="D">Down Face</option>
+<option value="L">Left Face</option>
+<option value="B">Back Face</option>
+</select>
+
+<button onclick="captureFace()">Capture Face</button>
+
+</div>
+
+<p id="progress">0 / 6 faces scanned</p>
+
+<div class="faces" id="faces"></div>
+
+<div class="controls">
+<button class="danger" onclick="clearScans()">Clear All Scans</button>
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h2>Step 3: Correct Colour Detection</h2>
+
+<p class="instructions">
+The website compares sticker colours with the six centre colours.
+Click any incorrectly detected sticker to cycle through the
+six detected face colours.
+</p>
+
+<div class="controls">
+<button onclick="validateCube()">Validate Cube</button>
+<button onclick="solveCube()">Generate Solution</button>
+</div>
+
+<p id="validationStatus"></p>
+
+</div>
+
+
+<div class="card">
+
+<h2>Step 4: Your Solution</h2>
+
+<div id="solution">
+Scan all six faces to generate your solution.
+</div>
+
+</div>
+
+</div>
+
+<canvas id="canvas" style="display:none"></canvas>
+
+<script>
+
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const faceOrder = ["U", "R", "F", "D", "L", "B"];
+
+let stream = null;
+
+let rawFaces = {
+    U: null, R: null, F: null,
+    D: null, L: null, B: null
+};
+
+let scannedFaces = {
+    U: null, R: null, F: null,
+    D: null, L: null, B: null
+};
+
+let centerColors = {};
+
+let colorDisplay = {};
+
+
+async function startCamera() {
+
+    try {
+
+        stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: "environment"
+            },
+            audio: false
+        });
+
+        video.srcObject = stream;
+
+        document.getElementById("status").textContent =
+            "Camera started successfully.";
+
+    } catch (error) {
+
+        document.getElementById("status").textContent =
+            "Camera error: " + error.message;
+
+    }
+
+}
+
+
+function stopCamera() {
+
+    if (stream) {
+
+        stream.getTracks().forEach(track => track.stop());
+
+        video.srcObject = null;
+
+        stream = null;
+
+        document.getElementById("status").textContent =
+            "Camera stopped.";
+
+    }
+
+}
+
+
+function colorDistance(a, b) {
+
+    return Math.sqrt(
+        Math.pow(a.r - b.r, 2) +
+        Math.pow(a.g - b.g, 2) +
+        Math.pow(a.b - b.b, 2)
+    );
+
+}
+
+
+function classifyColor(pixel) {
+
+    let closestFace = null;
+    let smallestDistance = Infinity;
+
+    faceOrder.forEach(face => {
+
+        if (!centerColors[face]) return;
+
+        const distance = colorDistance(
+            pixel,
+            centerColors[face]
+        );
+
+        if (distance < smallestDistance) {
+
+            smallestDistance = distance;
+            closestFace = face;
+
+        }
+
+    });
+
+    return closestFace;
+
+}
+
+
+function recalculateFaces() {
+
+    faceOrder.forEach(face => {
+
+        if (!rawFaces[face]) return;
+
+        scannedFaces[face] = rawFaces[face].map(pixel =>
+            classifyColor(pixel)
+        );
+
+    });
+
+}
+
+
+function captureFace() {
+
+    if (!stream || video.readyState < 2) {
+
+        alert("Start the camera first.");
+        return;
+
+    }
+
+    const face = document.getElementById("faceSelect").value;
+
+    const width = video.videoWidth;
+    const height = video.videoHeight;
+
+    canvas.width = width;
+    canvas.height = height;
+
+    ctx.drawImage(video, 0, 0, width, height);
+
+    const startX = width * 0.225;
+    const startY = height * 0.225;
+
+    const cellWidth = width * 0.55 / 3;
+    const cellHeight = height * 0.55 / 3;
+
+    const stickers = [];
+
+    for (let row = 0; row < 3; row++) {
+
+        for (let col = 0; col < 3; col++) {
+
+            const x = Math.round(
+                startX + (col + 0.5) * cellWidth
+            );
+
+            const y = Math.round(
+                startY + (row + 0.5) * cellHeight
+            );
+
+            const pixel = ctx.getImageData(x, y, 1, 1).data;
+
+            stickers.push({
+                r: pixel[0],
+                g: pixel[1],
+                b: pixel[2]
+            });
+
+        }
+
+    }
+
+    rawFaces[face] = stickers;
+
+    centerColors[face] = stickers[4];
+
+    recalculateFaces();
+
+    displayFaces();
+
+    document.getElementById("status").textContent =
+        face + " face captured. Centre colour recorded.";
+
+}
+
+
+function displayFaces() {
+
+    const container = document.getElementById("faces");
+
+    container.innerHTML = "";
+
+    let completed = 0;
+
+    faceOrder.forEach(face => {
+
+        const card = document.createElement("div");
+        card.className = "face-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = face + " Face";
+
+        card.appendChild(heading);
+
+        if (scannedFaces[face]) {
+
+            completed++;
+
+            const grid = document.createElement("div");
+            grid.className = "face-grid";
+
+            scannedFaces[face].forEach((letter, index) => {
+
+                const sticker = document.createElement("button");
+
+                sticker.className = "sticker";
+
+                sticker.style.background =
+                    letter ? colorDisplay[letter] : "#555";
+
+                sticker.title =
+                    "Sticker " + (index + 1) +
+                    " - " + (letter || "Unknown");
+
+                sticker.onclick = () =>
+                    changeSticker(face, index);
+
+                grid.appendChild(sticker);
+
+            });
+
+            card.appendChild(grid);
+
+            const info = document.createElement("p");
+            info.textContent = "Captured - click to correct";
+
+            card.appendChild(info);
+
+        } else {
+
+            const info = document.createElement("p");
+            info.textContent = "Not scanned";
+
+            card.appendChild(info);
+
+        }
+
+        container.appendChild(card);
+
+    });
+
+    document.getElementById("progress").textContent =
+        completed + " / 6 faces scanned";
+
+    updateColorDisplay();
+
+}
+
+
+function updateColorDisplay() {
+
+    faceOrder.forEach(face => {
+
+        if (!centerColors[face]) return;
+
+        const c = centerColors[face];
+
+        colorDisplay[face] =
+            `rgb(${c.r},${c.g},${c.b})`;
+
+    });
+
+}
+
+
+function changeSticker(face, index) {
+
+    if (!scannedFaces[face]) return;
+
+    const current = scannedFaces[face][index];
+
+    const currentIndex = faceOrder.indexOf(current);
+
+    const nextIndex = (currentIndex + 1) % 6;
+
+    scannedFaces[face][index] = faceOrder[nextIndex];
+
+    displayFaces();
+
+}
+
+
+function clearScans() {
+
+    faceOrder.forEach(face => {
+
+        rawFaces[face] = null;
+        scannedFaces[face] = null;
+
+    });
+
+    centerColors = {};
+    colorDisplay = {};
+
+    displayFaces();
+
+    document.getElementById("solution").textContent =
+        "Scan all six faces to generate your solution.";
+
+    document.getElementById("validationStatus").textContent = "";
+
+    document.getElementById("status").textContent =
+        "All scans cleared.";
+
+}
+
+
+function getCubeState() {
+
+    for (const face of faceOrder) {
+
+        if (!scannedFaces[face]) {
+            throw new Error("Please scan all six faces.");
+        }
+
+    }
+
+    return faceOrder.map(face =>
+        scannedFaces[face].join("")
+    ).join("");
+
+}
+
+
+function validateCube() {
+
+    try {
+
+        const state = getCubeState();
+
+        const counts = {};
+
+        faceOrder.forEach(face => {
+            counts[face] = 0;
+        });
+
+        for (const letter of state) {
+
+            if (!counts.hasOwnProperty(letter)) {
+                throw new Error("Unknown sticker detected.");
+            }
+
+            counts[letter]++;
+
+        }
+
+        for (const face of faceOrder) {
+
+            if (counts[face] !== 9) {
+
+                throw new Error(
+                    face + " colour appears " +
+                    counts[face] + " times. Expected 9."
+                );
+
+            }
+
+        }
+
+        for (const face of faceOrder) {
+
+            if (scannedFaces[face][4] !== face) {
+
+                throw new Error(
+                    "Centre sticker mismatch on " + face + " face."
+                );
+
+            }
+
+        }
+
+        document.getElementById("validationStatus").textContent =
+            "Basic colour checks passed. Checking cube solvability next.";
+
+        return true;
+
+    } catch (error) {
+
+        document.getElementById("validationStatus").textContent =
+            "❌ " + error.message;
+
+        return false;
+
+    }
+
+}
+
+
+async function solveCube() {
+
+    if (!validateCube()) return;
+
+    const state = getCubeState();
+
+    document.getElementById("solution").textContent =
+        "Generating solution...";
+
+    try {
+
+        const response = await fetch("/api/solve", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                cube_state: state
+            })
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Unable to solve cube.");
+        }
+
+        const solution = document.getElementById("solution");
+
+        solution.innerHTML = "";
+
+        const heading = document.createElement("h3");
+
+        heading.textContent =
+            "Solution found! " + result.total_moves + " moves.";
+
+        solution.appendChild(heading);
+
+        result.solution.forEach((move, index) => {
+
+            const item = document.createElement("span");
+
+            item.className = "move";
+
+            item.textContent =
+                (index + 1) + ". " + move;
+
+            solution.appendChild(item);
+
+        });
+
+        const note = document.createElement("p");
+
+        note.className = "instructions";
+
+        note.textContent =
+            "R = Right, L = Left, U = Up, D = Down, F = Front, B = Back. " +
+            "An apostrophe means anticlockwise. 2 means turn twice.";
+
+        solution.appendChild(note);
+
+    } catch (error) {
+
+        document.getElementById("solution").textContent =
+            "Solution error: " + error.message;
+
+    }
+
+}
+
+
+displayFaces();
+
+</script>
+
+</body>
+</html>

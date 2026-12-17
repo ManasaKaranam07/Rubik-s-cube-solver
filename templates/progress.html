@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CubeMaster - My Progress</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #10121c;
+    color: white;
+    min-height: 100vh;
+    padding-bottom: 40px;
+}
+
+nav {
+    background: #1b1e2e;
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+nav strong {
+    font-size: 21px;
+    color: #a8b4ff;
+}
+
+nav a {
+    color: #c3c5d4;
+    text-decoration: none;
+    margin-left: 18px;
+}
+
+nav a:hover {
+    color: #a8b4ff;
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 25px;
+}
+
+header {
+    text-align: center;
+    padding: 40px 10px;
+}
+
+header h1 {
+    color: #a8b4ff;
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+header p {
+    color: #aaa;
+    line-height: 1.6;
+}
+
+.card {
+    background: #1b1e2e;
+    border: 1px solid #30354c;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+h2 {
+    color: #a8b4ff;
+    margin-bottom: 20px;
+}
+
+.overall-progress {
+    text-align: center;
+}
+
+.progress-number {
+    font-size: 55px;
+    font-weight: bold;
+    color: #a8b4ff;
+    margin: 15px 0;
+}
+
+.progress-bar {
+    height: 17px;
+    background: #34394f;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #687cff, #a8b4ff);
+    border-radius: 20px;
+    transition: width 0.5s;
+}
+
+.level {
+    display: inline-block;
+    background: #34394f;
+    color: #a8b4ff;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.stat-box {
+    background: #252a40;
+    padding: 22px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.stat-icon {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.stat-box h3 {
+    color: #a8b4ff;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.stat-box p {
+    color: #c3c5d4;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.mode-box {
+    background: #252a40;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.mode-box h3 {
+    color: #a8b4ff;
+    margin-bottom: 18px;
+}
+
+.mode-box p {
+    color: #c3c5d4;
+    margin: 12px 0;
+    line-height: 1.5;
+}
+
+.mode-box strong {
+    color: white;
+}
+
+.achievement-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.achievement {
+    background: #252a40;
+    border: 1px solid #414968;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+}
+
+.achievement.earned {
+    border-color: #6ee7a0;
+    background: #203b35;
+}
+
+.achievement.locked {
+    opacity: 0.55;
+}
+
+.achievement-icon {
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+
+.achievement h3 {
+    color: #dce0ff;
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.achievement p {
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.achievement-status {
+    color: #6ee7a0 !important;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.reset-info {
+    color: #999;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 15px;
+}
+
+@media(max-width: 750px) {
+    .stats-grid,
+    .achievement-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .mode-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 500px) {
+    .stats-grid,
+    .achievement-grid {
+        grid-template-columns: 1fr;
+    }
+
+    nav {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    nav a {
+        margin: 8px;
+    }
+
+    header h1 {
+        font-size: 28px;
+    }
+
+    .container {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <strong>🧩 CubeMaster</strong>
+
+    <div>
+        <a href="/">Home</a>
+        <a href="/cube">3D Cube</a>
+        <a href="/learn">Learning</a>
+        <a href="/practice">Practice</a>
+        <a href="/progress">My Progress</a>
+    </div>
+</nav>
+
+<div class="container">
+
+<header>
+    <h1>📊 My Progress</h1>
+    <p>Every move brings you closer to mastering the Rubik's Cube.</p>
+</header>
+
+
+<!-- OVERALL PROGRESS -->
+
+<section class="card overall-progress">
+
+    <h2>🏆 Overall Learning Progress</h2>
+
+    <div class="progress-number" id="overallPercentage">0%</div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="overallFill"></div>
+    </div>
+
+    <p id="progressDescription">
+        Start learning and practising to build your progress!
+    </p>
+
+    <div class="level" id="learningLevel">
+        Beginner
+    </div>
+
+</section>
+
+
+<!-- GENERAL STATISTICS -->
+
+<section class="card">
+
+    <h2>📈 Learning Statistics</h2>
+
+    <div class="stats-grid">
+
+        <div class="stat-box">
+            <div class="stat-icon">📚</div>
+            <h3 id="lessonsCompleted">0/7</h3>
+            <p>Lessons Completed</p>
+        </div>
+
+        <div class="stat-box">
+            <div class="stat-icon">🔄</div>
+            <h3 id="virtualMoves">0</h3>
+            <p>Virtual Cube Moves Practised</p>
+        </div>
+
+        <div class="stat-box">
+            <div class="stat-icon">🎮</div>
+            <h3 id="totalChallenges">0</h3>
+            <p>Total Timed Challenges</p>
+        </div>
+
+        <div class="stat-box">
+            <div class="stat-icon">🌟</div>
+            <h3 id="totalDaily">0</h3>
+            <p>Daily Challenges Completed</p>
+        </div>
+
+        <div class="stat-box">
+            <div class="stat-icon">⏱️</div>
+            <h3 id="physicalBest">--</h3>
+            <p>Best Physical Solving Time</p>
+        </div>
+
+        <div class="stat-box">
+            <div class="stat-icon">💻</div>
+            <h3 id="virtualBest">--</h3>
+            <p>Best Virtual Solving Time</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- MODE PROGRESS -->
+
+<section class="card">
+
+    <h2>🧊 Practice Mode Progress</h2>
+
+    <div class="mode-grid">
+
+        <div class="mode-box">
+
+            <h3>🧊 Physical Cube</h3>
+
+            <p>
+                Challenges completed:
+                <strong id="physicalChallenges">0</strong>
+            </p>
+
+            <p>
+                Daily challenges:
+                <strong id="physicalDaily">0</strong>
+            </p>
+
+            <p>
+                Best solving time:
+                <strong id="physicalBestMode">--</strong>
+            </p>
+
+        </div>
+
+        <div class="mode-box">
+
+            <h3>💻 Virtual Cube</h3>
+
+            <p>
+                Challenges completed:
+                <strong id="virtualChallenges">0</strong>
+            </p>
+
+            <p>
+                Daily challenges:
+                <strong id="virtualDaily">0</strong>
+            </p>
+
+            <p>
+                Best solving time:
+                <strong id="virtualBestMode">--</strong>
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ACHIEVEMENTS -->
+
+<section class="card">
+
+    <h2>🏅 Achievements</h2>
+
+    <div class="achievement-grid" id="achievementGrid"></div>
+
+</section>
+
+
+<section class="card">
+
+    <h2>💡 Keep Improving!</h2>
+
+    <p style="color:#c3c5d4;line-height:1.8;">
+        Complete your learning lessons, practise cube movements,
+        take on daily challenges and improve your solving times.
+        Your achievements will update automatically as you progress.
+    </p>
+
+    <p class="reset-info">
+        Your progress is saved in your browser. Clearing your browser's
+        website data may remove locally stored progress.
+    </p>
+
+</section>
+
+</div>
+
+
+<script>
+
+function getNumber(key) {
+    return Number(localStorage.getItem(key) || 0);
+}
+
+
+function getLessons() {
+
+    try {
+        const lessons = JSON.parse(
+            localStorage.getItem("cubeLessons") || "[]"
+        );
+
+        if (!Array.isArray(lessons)) return [];
+
+        return [...new Set(lessons)].filter(
+            index => Number.isInteger(index) && index >= 0 && index < 7
+        );
+
+    } catch {
+        return [];
+    }
+}
+
+
+function formatTime(milliseconds) {
+
+    if (!milliseconds || milliseconds <= 0) {
+        return "--";
+    }
+
+    const totalSeconds = milliseconds / 1000;
+
+    const minutes = Math.floor(totalSeconds / 60);
+
+    const seconds = Math.floor(totalSeconds % 60);
+
+    const centiseconds = Math.floor((milliseconds % 1000) / 10);
+
+    return (
+        String(minutes).padStart(2, "0") +
+        ":" +
+        String(seconds).padStart(2, "0") +
+        "." +
+        String(centiseconds).padStart(2, "0")
+    );
+}
+
+
+function updateDashboard() {
+
+    const lessons = getLessons();
+    const lessonCount = lessons.length;
+
+    const physicalChallenges = getNumber("physical_challengeCount");
+    const virtualChallenges = getNumber("virtual_challengeCount");
+
+    const physicalDaily = getNumber("physical_dailyCount");
+    const virtualDaily = getNumber("virtual_dailyCount");
+
+    const virtualMoves = getNumber("cubeVirtualMoves");
+
+    const physicalBest = getNumber("physical_bestTime");
+    const virtualBest = getNumber("virtual_bestTime");
+
+    const totalChallenges =
+        physicalChallenges + virtualChallenges;
+
+    const totalDaily =
+        physicalDaily + virtualDaily;
+
+
+    // LESSON STATISTICS
+
+    document.getElementById("lessonsCompleted").textContent =
+        lessonCount + "/7";
+
+    document.getElementById("virtualMoves").textContent =
+        virtualMoves.toLocaleString();
+
+
+    // CHALLENGE STATISTICS
+
+    document.getElementById("totalChallenges").textContent =
+        totalChallenges;
+
+    document.getElementById("totalDaily").textContent =
+        totalDaily;
+
+
+    // PHYSICAL MODE
+
+    document.getElementById("physicalChallenges").textContent =
+        physicalChallenges;
+
+    document.getElementById("physicalDaily").textContent =
+        physicalDaily;
+
+    document.getElementById("physicalBest").textContent =
+        formatTime(physicalBest);
+
+    document.getElementById("physicalBestMode").textContent =
+        formatTime(physicalBest);
+
+
+    // VIRTUAL MODE
+
+    document.getElementById("virtualChallenges").textContent =
+        virtualChallenges;
+
+    document.getElementById("virtualDaily").textContent =
+        virtualDaily;
+
+    document.getElementById("virtualBest").textContent =
+        formatTime(virtualBest);
+
+    document.getElementById("virtualBestMode").textContent =
+        formatTime(virtualBest);
+
+
+    // OVERALL PROGRESS
+    // Lessons: 50%
+    // Timed challenges: 30%
+    // Daily challenges: 20%
+
+    const lessonProgress = (lessonCount / 7) * 50;
+
+    const challengeProgress =
+        (Math.min(totalChallenges, 10) / 10) * 30;
+
+    const dailyProgress =
+        (Math.min(totalDaily, 14) / 14) * 20;
+
+    const overallProgress = Math.round(
+        lessonProgress + challengeProgress + dailyProgress
+    );
+
+    document.getElementById("overallPercentage").textContent =
+        overallProgress + "%";
+
+    document.getElementById("overallFill").style.width =
+        overallProgress + "%";
+
+
+    // LEARNING LEVEL
+
+    let level = "Beginner";
+
+    if (overallProgress >= 75) {
+        level = "Cube Master";
+    } else if (overallProgress >= 50) {
+        level = "Advanced Learner";
+    } else if (overallProgress >= 25) {
+        level = "Cube Explorer";
+    }
+
+    document.getElementById("learningLevel").textContent =
+        "🏆 " + level;
+
+
+    document.getElementById("progressDescription").textContent =
+        overallProgress === 100
+            ? "Amazing! You have reached 100% of the dashboard milestones!"
+            : "You have completed " + overallProgress +
+              "% of your learning milestones. Keep going!";
+
+
+    updateAchievements({
+        lessonCount,
+        totalChallenges,
+        totalDaily,
+        virtualMoves,
+        physicalBest,
+        virtualBest
+    });
+
+}
+
+
+function updateAchievements(stats) {
+
+    const achievements = [
+
+        {
+            icon: "📖",
+            title: "First Lesson",
+            description: "Complete your first learning lesson.",
+            earned: stats.lessonCount >= 1
+        },
+
+        {
+            icon: "🎓",
+            title: "Learning Graduate",
+            description: "Complete all seven learning lessons.",
+            earned: stats.lessonCount >= 7
+        },
+
+        {
+            icon: "🎮",
+            title: "First Challenge",
+            description: "Complete your first timed challenge.",
+            earned: stats.totalChallenges >= 1
+        },
+
+        {
+            icon: "🏆",
+            title: "Challenge Champion",
+            description: "Complete ten timed challenges.",
+            earned: stats.totalChallenges >= 10
+        },
+
+        {
+            icon: "🌟",
+            title: "Daily Star",
+            description: "Complete your first daily challenge.",
+            earned: stats.totalDaily >= 1
+        },
+
+        {
+            icon: "🔥",
+            title: "Daily Dedicated",
+            description: "Complete five daily challenges.",
+            earned: stats.totalDaily >= 5
+        },
+
+        {
+            icon: "🔄",
+            title: "Move Explorer",
+            description: "Practise 100 virtual cube moves.",
+            earned: stats.virtualMoves >= 100
+        },
+
+        {
+            icon: "💪",
+            title: "Move Master",
+            description: "Practise 500 virtual cube moves.",
+            earned: stats.virtualMoves >= 500
+        },
+
+        {
+            icon: "⏱️",
+            title: "Physical Speedster",
+            description: "Record a physical cube solving time.",
+            earned: stats.physicalBest > 0
+        },
+
+        {
+            icon: "💻",
+            title: "Virtual Speedster",
+            description: "Record a virtual cube solving time.",
+            earned: stats.virtualBest > 0
+        }
+
+    ];
+
+
+    const grid = document.getElementById("achievementGrid");
+
+    grid.innerHTML = "";
+
+    achievements.forEach(achievement => {
+
+        const card = document.createElement("div");
+
+        card.className = "achievement " +
+            (achievement.earned ? "earned" : "locked");
+
+        card.innerHTML = `
+            <div class="achievement-icon">
+                ${achievement.earned ? achievement.icon : "🔒"}
+            </div>
+
+            <h3>${achievement.title}</h3>
+
+            <p>${achievement.description}</p>
+
+            <p class="achievement-status">
+                ${achievement.earned ? "✓ Unlocked" : "Not unlocked yet"}
+            </p>
+        `;
+
+        grid.appendChild(card);
+
+    });
+
+}
+
+
+updateDashboard();
+
+</script>
+
+</body>
+</html>

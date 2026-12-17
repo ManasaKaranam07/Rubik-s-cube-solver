@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CubeMaster - Interactive Cube</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #0b1020;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .cube-heading {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .cube-heading h1 {
+            margin-bottom: 8px;
+        }
+
+        .cube-heading p {
+            color: #b8c4d9;
+        }
+
+        #cube-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px;
+            flex-wrap: wrap;
+        }
+
+        #cube-controls button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #00c8ff;
+            color: #07111f;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        #cube-controls button:hover {
+            background: #65e0ff;
+        }
+
+        #cube-controls button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        #shuffle-status {
+            text-align: center;
+            color: #00e0ff;
+            min-height: 22px;
+            margin: 10px;
+        }
+
+        #cube-container {
+            width: 100%;
+            height: calc(100vh - 220px);
+            min-height: 350px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #cube-container canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">CubeMaster</div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/cube">Interactive Cube</a>
+        </div>
+    </nav>
+
+    <div class="cube-heading">
+        <h1>Interactive 3D Rubik's Cube</h1>
+        <p>Rotate, shuffle and practise solving your cube.</p>
+    </div>
+
+    <div id="cube-controls">
+        <button id="shuffle-button">🔀 Shuffle Cube</button>
+        <button id="undo-button">↩ Undo</button>
+        <button id="reset-button">🔄 Reset</button>
+    </div>
+
+    <div id="shuffle-status">Your cube is ready!</div>
+
+    <div id="cube-container"></div>
+
+    <p style="text-align:center; color:#b8c4d9;">
+        Drag to rotate | Shift + Drag to move |
+        R, L, U, D, F, B to turn faces |
+        Hold Shift with a move key for anticlockwise rotation
+    </p>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script src="{{ url_for('static', filename='js/cube3d.js') }}"></script>
+
+</body>
+</html>

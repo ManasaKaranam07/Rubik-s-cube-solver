@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CubeMaster AI Tutor</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #10121c;
+    color: #f5f5f5;
+}
+
+header {
+    padding: 20px 7%;
+    background: #191c2b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #303448;
+}
+
+header h2 {
+    margin: 0;
+    color: #8b9cff;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    background: #343952;
+    padding: 10px 18px;
+    border-radius: 8px;
+}
+
+.container {
+    max-width: 950px;
+    margin: 30px auto;
+    padding: 0 18px;
+}
+
+.intro {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.intro h1 {
+    color: #a4b1ff;
+}
+
+.intro p {
+    color: #b8bbca;
+}
+
+.chat-box {
+    background: #191c2b;
+    border: 1px solid #303448;
+    border-radius: 14px;
+    padding: 20px;
+}
+
+#chatMessages {
+    height: 430px;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.message {
+    margin-bottom: 20px;
+    padding: 15px;
+    border-radius: 12px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.user-message {
+    background: #303b70;
+    margin-left: 15%;
+}
+
+.bot-message {
+    background: #252a3c;
+    margin-right: 5%;
+}
+
+.message-label {
+    color: #a9b5ff;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.suggestions button {
+    background: #292f48;
+    color: #dce0ff;
+    border: 1px solid #495477;
+    padding: 10px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.suggestions button:hover {
+    background: #414d79;
+}
+
+.input-area {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+#question {
+    flex: 1;
+    padding: 15px;
+    border-radius: 9px;
+    border: 1px solid #454b65;
+    background: #101421;
+    color: white;
+    outline: none;
+}
+
+#askButton {
+    padding: 0 25px;
+    border: none;
+    border-radius: 9px;
+    background: #6679e8;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#askButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.clear-button {
+    display: block;
+    margin: 15px auto 0;
+    background: transparent;
+    border: 1px solid #555c75;
+    color: #c5c8d8;
+    padding: 9px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* Visual diagrams */
+
+.diagram-card {
+    margin-top: 20px;
+    padding: 18px;
+    background: #171d30;
+    border: 1px solid #485477;
+    border-radius: 12px;
+    white-space: normal;
+}
+
+.diagram-card h3 {
+    color: #aebaff;
+    margin-top: 0;
+}
+
+.diagram-card p {
+    color: #c4c9dc;
+    line-height: 1.6;
+}
+
+.diagram {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+.diagram svg {
+    width: min(100%, 300px);
+    height: auto;
+}
+
+.diagram-note {
+    text-align: center;
+    font-size: 13px;
+    color: #aeb5cf;
+}
+
+@media(max-width:600px) {
+    .input-area {
+        flex-direction: column;
+    }
+
+    #askButton {
+        padding: 14px;
+    }
+
+    .user-message,
+    .bot-message {
+        margin-left: 0;
+        margin-right: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>🧩 CubeMaster</h2>
+    <a href="/">Home</a>
+</header>
+
+<div class="container">
+
+    <div class="intro">
+        <h1>🤖 AI Rubik's Cube Tutor</h1>
+        <p>Ask anything about solving a Rubik's Cube. Learn with explanations and visual diagrams!</p>
+    </div>
+
+    <div class="chat-box">
+
+        <div id="chatMessages">
+            <div class="message bot-message">
+                <div class="message-label">CubeMaster AI Tutor</div>
+                Hello! 👋
+
+                I'm here to help you learn the Rubik's Cube.
+
+                Ask me about cube moves, algorithms, solving methods or mistakes. I'll explain the steps in simple language and show a relevant diagram whenever one is available.
+            </div>
+        </div>
+
+        <div class="suggestions">
+            <button onclick="askSuggestion('How do I solve the white cross?')">
+                White Cross
+            </button>
+
+            <button onclick="askSuggestion('How do I solve the white corners?')">
+                White Corners
+            </button>
+
+            <button onclick="askSuggestion('Explain the second layer')">
+                Second Layer
+            </button>
+
+            <button onclick="askSuggestion('How do I make the yellow cross?')">
+                Yellow Cross
+            </button>
+
+            <button onclick="askSuggestion('Explain Rubik cube notation')">
+                Cube Notation
+            </button>
+        </div>
+
+        <div class="input-area">
+            <input
+                type="text"
+                id="question"
+                placeholder="Ask your Rubik's Cube question..."
+                onkeydown="if(event.key === 'Enter') sendMessage()"
+            >
+
+            <button id="askButton" onclick="sendMessage()">Ask</button>
+        </div>
+
+        <button class="clear-button" onclick="clearConversation()">
+            Clear Conversation
+        </button>
+
+    </div>
+</div>
+
+<script>
+
+let conversationHistory = [];
+
+function askSuggestion(question) {
+    document.getElementById("question").value = question;
+    sendMessage();
+}
+
+function addMessage(text, type, diagramType = null) {
+
+    const chat = document.getElementById("chatMessages");
+
+    const message = document.createElement("div");
+    message.className = "message " + type;
+
+    const label = document.createElement("div");
+    label.className = "message-label";
+    label.textContent = type === "user-message"
+        ? "You"
+        : "CubeMaster AI Tutor";
+
+    const content = document.createElement("div");
+    content.textContent = text;
+
+    message.appendChild(label);
+    message.appendChild(content);
+
+    if (type === "bot-message" && diagramType) {
+        message.appendChild(createDiagram(diagramType));
+    }
+
+    chat.appendChild(message);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function createDiagram(type) {
+
+    const card = document.createElement("div");
+    card.className = "diagram-card";
+
+    const diagrams = {
+
+        whiteCross: {
+            title: "Visual Guide: White Cross",
+            description: "The four white edge pieces should surround the white centre piece.",
+            note: "White stickers are shown in the cross. Grey squares represent the corners.",
+            colors: [
+                "#b8b8b8", "#ffffff", "#b8b8b8",
+                "#ffffff", "#ffffff", "#ffffff",
+                "#b8b8b8", "#ffffff", "#b8b8b8"
+            ]
+        },
+
+        whiteCorners: {
+            title: "Visual Guide: Completed White Face",
+            description: "After placing all four white corners correctly, the entire white face is complete.",
+            note: "All nine stickers on this face should be white.",
+            colors: Array(9).fill("#ffffff")
+        },
+
+        secondLayer: {
+            title: "Visual Guide: Second Layer",
+            description: "The middle layer contains four edge pieces. Each edge must match the centre colours on its two sides.",
+            note: "Illustration of a completed front face. Match the middle row with the side centres.",
+            colors: [
+                "#22a6e8", "#22a6e8", "#22a6e8",
+                "#22a6e8", "#22a6e8", "#22a6e8",
+                "#22a6e8", "#22a6e8", "#22a6e8"
+            ]
+        },
+
+        yellowCross: {
+            title: "Visual Guide: Yellow Cross",
+            description: "Make a yellow cross on the top face. The four yellow edge stickers should surround the yellow centre.",
+            note: "Grey squares represent corners that are not part of the cross.",
+            colors: [
+                "#b8b8b8", "#ffdf35", "#b8b8b8",
+                "#ffdf35", "#ffdf35", "#ffdf35",
+                "#b8b8b8", "#ffdf35", "#b8b8b8"
+            ]
+        },
+
+        yellowFace: {
+            title: "Visual Guide: Completed Yellow Face",
+            description: "The goal of this stage is to make all nine stickers on the top face yellow.",
+            note: "All nine top-face stickers are yellow.",
+            colors: Array(9).fill("#ffdf35")
+        }
+    };
+
+    const data = diagrams[type];
+
+    if (!data) return card;
+
+    const title = document.createElement("h3");
+    title.textContent = data.title;
+
+    const description = document.createElement("p");
+    description.textContent = data.description;
+
+    const diagram = document.createElement("div");
+    diagram.className = "diagram";
+
+    let svg = `
+        <svg viewBox="0 0 300 300"
+             xmlns="http://www.w3.org/2000/svg">
+    `;
+
+    const size = 70;
+    const gap = 5;
+    const start = 37;
+
+    data.colors.forEach((color, index) => {
+
+        const row = Math.floor(index / 3);
+        const col = index % 3;
+
+        const x = start + col * (size + gap);
+        const y = start + row * (size + gap);
+
+        svg += `
+            <rect
+                x="${x}"
+                y="${y}"
+                width="${size}"
+                height="${size}"
+                rx="7"
+                fill="${color}"
+                stroke="#555d78"
+                stroke-width="3"
+            />
+        `;
+    });
+
+    svg += "</svg>";
+
+    diagram.innerHTML = svg;
+
+    const note = document.createElement("div");
+    note.className = "diagram-note";
+    note.textContent = data.note;
+
+    card.appendChild(title);
+    card.appendChild(description);
+    card.appendChild(diagram);
+    card.appendChild(note);
+
+    return card;
+}
+
+function findDiagram(question) {
+
+    const text = question.toLowerCase();
+    if (
+        text.includes("white cross") ||
+        text.includes("white edge")
+    ) {
+        return "whiteCross";
+    }
+
+    if (
+        text.includes("white corner") ||
+        text.includes("first layer") ||
+        text.includes("white face")
+    ) {
+        return "whiteCorners";
+    }
+
+    if (
+        text.includes("second layer") ||
+        text.includes("middle layer")
+    ) {
+        return "secondLayer";
+    }
+
+    if (
+        text.includes("yellow cross") ||
+        text.includes("yellow edge")
+    ) {
+        return "yellowCross";
+    }
+
+    if (
+        text.includes("yellow face") ||
+        text.includes("orient the last layer")
+    ) {
+        return "yellowFace";
+    }
+
+    return null;
+}
+
+async function sendMessage() {
+
+    const input = document.getElementById("question");
+    const button = document.getElementById("askButton");
+
+    const question = input.value.trim();
+
+    if (!question || button.disabled) return;
+
+    addMessage(question, "user-message");
+
+    input.value = "";
+    button.disabled = true;
+    button.textContent = "Thinking...";
+
+    const chat = document.getElementById("chatMessages");
+
+    const loading = document.createElement("div");
+    loading.className = "message bot-message";
+    loading.textContent = "CubeMaster is preparing your explanation...";
+    chat.appendChild(loading);
+
+    chat.scrollTop = chat.scrollHeight;
+
+    try {
+
+        const response = await fetch("/api/tutor", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: question,
+                history: conversationHistory
+            })
+        });
+
+        const data = await response.json();
+
+        loading.remove();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "The tutor could not answer.");
+        }
+
+        const answer = data.answer;
+
+        conversationHistory.push({
+            role: "user",
+            content: question
+        });
+
+        conversationHistory.push({
+            role: "model",
+            content: answer
+        });
+
+          const diagramType = findDiagram(question);
+        addMessage(answer, "bot-message", diagramType);
+
+    } catch (error) {
+
+        loading.remove();
+
+        addMessage(
+            "Sorry! I couldn't connect to the AI tutor. Please try again.\n\n" +
+            error.message,
+            "bot-message"
+        );
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Ask";
+        input.focus();
+
+    }
+}
+
+function clearConversation() {
+
+    conversationHistory = [];
+
+    document.getElementById("chatMessages").innerHTML = `
+        <div class="message bot-message">
+            <div class="message-label">CubeMaster AI Tutor</div>
+            Hello again! 👋
+
+            Ask me anything about solving a Rubik's Cube.
+        </div>
+    `;
+}
+
+</script>
+
+</body>
+</html>
